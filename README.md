@@ -15,4 +15,4 @@ The team is working on four areas.
 
 ## Getting started
 
-The current [LDPC demo](examples/ldpc_demo.py) shows how a single bit flip affects parity checks and visualizes the connections between bits and checks in a Tanner graph. See the [LDPC guide](docs/ldpc.md) for setup instructions, tests, and a synthetic noise simulation.
+The [LDPC demo](examples/ldpc_demo.py) corrects a flipped bit with belief propagation and displays the Tanner graph. See the [LDPC guide](docs/ldpc.md) for setup instructions, tests, and a synthetic noise simulation.

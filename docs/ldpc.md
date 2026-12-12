@@ -41,4 +41,36 @@ received = simulate_bsc(sent, 0.05, rng)
 print(np.mean(sent != received))
 ```
 
-The current module detects failed checks. Belief propagation, error correction and benchmark metrics are future work.
+## Decode a word
+
+Continue the example above with the same matrix and assumed channel error probability.
+
+```python
+from ldpc.belief_propagation import BeliefPropagation
+
+decoder = BeliefPropagation(H)
+result = decoder.decode(received, error_probability=0.05, max_iterations=50)
+print(result.probabilities[:3])
+print(result.converged, result.unsatisfied_checks)
+print(np.mean(sent != result.decoded_bits))
+```
+
+Reuse the decoder for different words with the same matrix. Each call starts with fresh messages. For independent soft observations, `decoder.infer(prior)` accepts one probability of a one per bit. Both methods return a `DecodingResult`.
+
+| Field | Meaning |
+|---|---|
+| `probabilities` | One row per bit, with columns for zero and one |
+| `decoded_bits` | Most probable value per bit, with ties assigned to zero |
+| `iterations` | Completed rounds of message updates |
+| `converged` | Every check-to-bit message changed by at most `tolerance` in the last round |
+| `unsatisfied_checks` | Number of nonzero entries in the final syndrome |
+| `execution_time_ms` | Inference time excluding matrix preparation and channel simulation |
+| `decision_history` | Hard decisions at initialization and after each round |
+
+### How the messages work
+
+The decoder stores log-likelihood ratios (LLRs), computed as `log(P(0) / P(1))`. Positive values favor zero. On the first round, a bit sends its channel LLR to each neighboring check. Each check sends back a message indicating which value would make the parity even.
+
+For each destination bit, the check multiplies `tanh(LLR / 2)` over the other bits, then applies twice the inverse hyperbolic tangent. Prefix and suffix products let us leave out each recipient even if a factor is zero. Each bit adds the incoming LLRs to its channel LLR, then subtracts the recipient's contribution before sending a new message. Finite bounds on logarithm and inverse hyperbolic tangent inputs keep extreme probabilities numerically safe.
+
+The decoder stops when messages stabilize (default tolerance `1e-8`) or the iteration limit is reached. A stable set of probabilities can still yield a failed check, and a valid codeword can differ from the transmitted word. Measure these outcomes separately. On small cycle-free graphs the tests verify the marginals against exhaustive enumeration. With cycles, inference is approximate.
