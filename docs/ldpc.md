@@ -1,5 +1,7 @@
 # LDPC module
 
+See [Part 3 compared with the paper](ldpc-paper-comparison.md) for the differences between the synthetic decoder and the published model, and what the tests establish.
+
 The first demo flips bit `x3` in a valid six-bit word. Checks `c2` and `c3` both depend on that bit, so the expected syndrome is `[0 1 1]`. In the graph, the circles represent bits and the squares represent checks. Each edge corresponds to a 1 in the parity-check matrix.
 
 ## Setup
