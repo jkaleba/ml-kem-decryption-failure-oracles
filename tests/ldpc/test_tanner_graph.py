@@ -1,20 +1,20 @@
-import networkx as nx
+import matplotlib.pyplot as plt
 import numpy as np
 
-from ldpc.tanner_graph import build_tanner_graph
+from ldpc.factor_graph import FactorGraph
+from ldpc.tanner_graph import plot_tanner_graph
 
 
-def test_graph_edges_match_nonzero_entries():
-    graph = build_tanner_graph(np.array([[1, 1, 0], [0, 1, 1]]))
-    assert nx.is_bipartite(graph)
-    assert nx.get_node_attributes(graph, "bipartite") == {
-        "x1": 0, "x2": 0, "x3": 0, "c1": 1, "c2": 1,
-    }
-    assert set(graph["c1"]) == {"x1", "x2"}
-    assert set(graph["c2"]) == {"x2", "x3"}
-    assert graph.number_of_edges() == 4
+def test_plot_discrete_snapshot_includes_isolated_variable(monkeypatch):
+    graph = FactorGraph([[1, 2, 1], [1, 1], [1, 2, 3]])
+    graph.add_factor([1, 0], np.ones((2, 3)))
+    monkeypatch.setattr(plt, "show", lambda: None)
 
-
-def test_graph_keeps_isolated_rows_and_columns():
-    graph = build_tanner_graph(np.array([[0, 1], [0, 0]]))
-    assert set(nx.isolates(graph)) == {"x1", "c2"}
+    plot_tanner_graph(graph.to_networkx())
+    fig = plt.gcf()
+    try:
+        fig.canvas.draw()
+        labels = {text.get_text() for text in fig.axes[0].texts}
+        assert labels == {"x1", "x2", "x3", "f1"}
+    finally:
+        plt.close(fig)

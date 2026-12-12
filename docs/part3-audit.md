@@ -1,8 +1,10 @@
-# Part 3 scientific audit
+# Part 3 scientific audit — discrete multivalued BP
+
+This audit evaluates the synthetic analogue of the marginal updates in [Guo, Nabokov and Johansson, §§3.4.2–3.4.3 and Algorithm 2, line 25](https://www.usenix.org/system/files/usenixsecurity26-guo-qian.pdf#page=10). The observation is binary. Each hidden variable in the benchmark has three possible states.
 
 The eight-variable experiment passed the graph and evidence checks. Its initial marginals agree with enumeration to floating-point precision. After the first linking batch, the graphs contain cycles and the same guarantee no longer applies. **A correct decision, an accurate posterior marginal and a stable message are three different outcomes.**
 
-The [benchmark](../examples/discrete_benchmark.py) rerun reproduced every non-timing field in all 5,000 original rows. The BP equations, stopping rule and binary decoder are unchanged. The [test suite](../tests/ldpc) passed all 114 tests. These checks cover a synthetic model and do not establish equivalence to the paper's decoder.
+The [benchmark](../examples/discrete_benchmark.py) rerun reproduced the non-timing results in all 5,000 rows. The [test suite](../tests/ldpc) covers inference, synthetic observations, topology, convergence, exports and visualization of the discrete graph. These experiments establish behavior under the stated synthetic model.
 
 ## Graph structure and evidence accounting
 
@@ -65,6 +67,20 @@ The [round-by-round replay](../examples/discrete_audit.py) follows the original 
 Hard constraints and feedback through cycles keep suppressing alternatives. In trial 40, one normalized log entry went from about $-7.84\times10^{153}$ to $-4.30\times10^{154}$. Both exponentiate to zero in float64. The entry remains finite in log space and its change exceeds the tolerance. The largest finite log change grew further in all four runs through round 200.
 
 All four trials already had correct decisions at the start of the final update. Reported marginal probabilities did not change during the replay. From round 2 onward the exponentiated messages also had zero measured change. The discrepancy comes from the log criterion on extremely small probabilities. There was no observed switching of decisions or support. The four final TV values were zero at machine precision. This does not prove exact equality in real arithmetic. Running indefinitely risks overflow of log magnitudes. No tolerance was relaxed and no capped run was relabeled.
+
+## Numerical limits
+
+The 200-round replay above extends **only the final update** after 50-round limits at earlier checkpoints. A separate stress test changed the limit at **every update**. It used the same 100 noiseless trials, seed 42, eight linking batches and tolerance $10^{-8}$. With NumPy configured to raise on overflow and invalid arithmetic, the following trials stopped on an overflow during log-message addition.
+
+| Cap per update | Trials with overflow | Trial indices |
+|---:|---:|---|
+| 50 | 0/100 | None |
+| 100 | 1/100 | 40 |
+| 150 | 4/100 | 40, 45, 60, 62 |
+
+With ordinary warning handling, trial 40 at a cap of 150 returned `converged=True` at the final checkpoint. Its factor messages had 71 negative infinities. Propagating possible states with Boolean operations yielded only seven structural zeros. Overflow can turn a finite log probability into negative infinity, which the [stopping rule](../ldpc/discrete_bp.py#L103) then treats as stable if it repeats. A run with overflow cannot support a convergence claim. No overflow occurred in the default sweep. This observation applies to the tested seeds and settings.
+
+The [likelihood helper](../ldpc/discrete_experiment.py#L60) multiplies bit likelihoods in float64 before taking logs. A separate 400-bit stress case at 99% observation accuracy produced all zeros for positive likelihoods. The benchmark uses groups of seven bits and one bit.
 
 ## Scaling and resource use
 

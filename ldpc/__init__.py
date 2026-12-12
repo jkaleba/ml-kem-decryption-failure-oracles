@@ -1,1 +1,1 @@
-"""Binary LDPC decoding and discrete inference on synthetic observations."""
+"""Discrete belief propagation on finite-domain synthetic factor graphs."""

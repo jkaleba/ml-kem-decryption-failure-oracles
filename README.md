@@ -10,16 +10,14 @@ The team is working on four areas.
 
 1. ML-KEM and simulated decryption failure oracles
 2. Mathematical modeling and adaptive query strategies
-3. Low-density parity-check (LDPC) codes and belief propagation
+3. Multivalued belief propagation on synthetic factor graphs
 4. Integration, experiments, and statistical evaluation
-
-## Getting started
-
-The [LDPC demo](examples/ldpc_demo.py) corrects a flipped bit with belief propagation and displays the Tanner graph. The [benchmark](examples/ldpc_benchmark.py) measures decoding accuracy and convergence on synthetic binary channels. See the [LDPC guide](docs/ldpc.md) for setup instructions, tests, and sample results.
 
 ## Part 3 — Discrete inference on synthetic observations
 
-The [binary baseline](ldpc/belief_propagation.py) uses one log-likelihood ratio per edge. A fixed binary matrix imposes exact even parity. In the [discrete model](ldpc/factor_graph.py), the hidden states can have different domain sizes and an **observed bit can itself be wrong**. The graph grows as observations arrive. This experiment measures inference on known synthetic data. Its observation counts and accuracy cannot be interpreted as ML-KEM query counts or key recovery rates.
+Part 3 studies how accurately [DiscreteBP](ldpc/discrete_bp.py) estimates **a probability distribution for each multivalued hidden variable** as noisy observations accumulate. [FactorGraph](ldpc/factor_graph.py) holds the original priors and the likelihood tables. This models the decoder's role in [Guo, Nabokov and Johansson, §§3.4.2–3.4.3](https://www.usenix.org/system/files/usenixsecurity26-guo-qian.pdf#page=10).
+
+The [synthetic experiment](ldpc/discrete_experiment.py) uses eight ternary variables. Each observation is a bit, so `binary_likelihood()` translates noisy bits into likelihoods over ternary assignments. Synthetic accuracy and observation counts cannot be interpreted as ML-KEM recovery rates or query counts.
 
 ### Run the tests and experiments
 
@@ -35,6 +33,8 @@ py -3.12 -m venv .venv
 ```
 
 The default benchmark writes `trials.csv`, `summary.csv`, `estimates.png` and `convergence.png` to `results/discrete/`. Git ignores this directory. Rerunning the commands replaces the generated files. For a separate quick run, append `--trials 5 --batches 2 --seed 7 --output results/quick` to the benchmark command. Use `--max-iterations` and `--tolerance` to change the stopping rule.
+
+**Numerical limits.** The default 50-round cap applies separately to each update. Raising it across all batches can overflow log messages on noiseless cyclic graphs and produce a misleading convergence flag. The [audit](docs/part3-audit.md#numerical-limits) distinguishes this failure from a capped update. The tested likelihood groups contain at most seven bits.
 
 ### Variables, factors and observations
 
@@ -59,7 +59,13 @@ second = bp.infer(max_iterations=50, tolerance=1e-8)
 print(first.marginals[0], second.marginals[0], second.estimates)
 ```
 
-`plot_tanner_graph(graph.to_networkx())` uses the existing plotter from `ldpc.tanner_graph`. Circles are variables and squares are factors. The display numbers nodes from one.
+To visualize this graph, run the following after the example above. Circles represent variables and squares represent likelihood factors. The display numbers nodes from one.
+
+```python
+from ldpc.tanner_graph import plot_tanner_graph
+
+plot_tanner_graph(graph.to_networkx())
+```
 
 ### How inference works
 
