@@ -1,1 +1,1 @@
-"""Binary LDPC examples for synthetic communication channels."""
+"""Binary LDPC decoding and discrete inference on synthetic observations."""
