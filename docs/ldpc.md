@@ -22,15 +22,21 @@ The demo opens a Matplotlib window. For a terminal-only run, set `$env:MPLBACKEN
 
 ## Simulate noise
 
-Use a seeded NumPy generator for reproducible bit flips. The channel returns a new word and leaves the input unchanged.
+The synthetic code uses a binary parity-check matrix `H`. Its rows are checks and its columns are bits. A valid word satisfies every check, so `(H @ sent) % 2` is zero. The regular matrix generator supports lengths divisible by eight. Each bit participates in three checks and each check involves six bits.
+
+Compute the generator `G` once per matrix. Binary row reduction accounts for redundant checks. Each of the `G.shape[0]` information bits selects a row of `G`, and the encoder XORs those rows together. The channel flips each bit independently with probability 0.05 and leaves the input unchanged.
 
 ```python
 import numpy as np
 
-from ldpc.synthetic_data import simulate_bsc
+from ldpc.synthetic_data import (
+    generator_matrix, make_regular_matrix, sample_codeword, simulate_bsc,
+)
 
 rng = np.random.default_rng(42)
-sent = np.zeros(10000, dtype=int)
+H = make_regular_matrix(128, rng)
+G = generator_matrix(H)
+sent = sample_codeword(G, rng)
 received = simulate_bsc(sent, 0.05, rng)
 print(np.mean(sent != received))
 ```
