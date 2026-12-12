@@ -74,3 +74,22 @@ The decoder stores log-likelihood ratios (LLRs), computed as `log(P(0) / P(1))`.
 For each destination bit, the check multiplies `tanh(LLR / 2)` over the other bits, then applies twice the inverse hyperbolic tangent. Prefix and suffix products let us leave out each recipient even if a factor is zero. Each bit adds the incoming LLRs to its channel LLR, then subtracts the recipient's contribution before sending a new message. Finite bounds on logarithm and inverse hyperbolic tangent inputs keep extreme probabilities numerically safe.
 
 The decoder stops when messages stabilize (default tolerance `1e-8`) or the iteration limit is reached. A stable set of probabilities can still yield a failed check, and a valid codeword can differ from the transmitted word. Measure these outcomes separately. On small cycle-free graphs the tests verify the marginals against exhaustive enumeration. With cycles, inference is approximate.
+
+## Measure performance
+
+Run one condition from Python to obtain an `ExperimentResult` for the experiment framework.
+
+```python
+from ldpc.metrics import run_experiment
+
+result = run_experiment(
+    length=128, error_probability=0.05, max_iterations=50, trials=100, seed=42
+)
+print(result.ber_before, result.ber_after, result.frame_error_rate)
+```
+
+Bit error rate (BER) counts wrong bits across all frames. Frame error rate (FER) counts frames with any wrong bit. The convergence rate measures stable messages, while the valid codeword rate measures zero syndromes. Mean iteration count and inference time include frames that reached the iteration cap.
+
+The same length and seed reproduce one parity-check matrix, transmitted words and random noise draws across settings. Timing varies by machine and run. The code rate is `information_bits / length`. Change the seed to sample a different code.
+
+`mean_remaining_errors` reports the average number of wrong hard decisions per frame. Round zero uses the initial channel decisions. Frames that converge early keep their last decisions for subsequent rounds so each average covers the full trial set.
