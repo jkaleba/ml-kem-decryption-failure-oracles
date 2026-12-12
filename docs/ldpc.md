@@ -93,3 +93,45 @@ Bit error rate (BER) counts wrong bits across all frames. Frame error rate (FER)
 The same length and seed reproduce one parity-check matrix, transmitted words and random noise draws across settings. Timing varies by machine and run. The code rate is `information_bits / length`. Change the seed to sample a different code.
 
 `mean_remaining_errors` reports the average number of wrong hard decisions per frame. Round zero uses the initial channel decisions. Frames that converge early keep their last decisions for subsequent rounds so each average covers the full trial set.
+
+## Run the benchmark
+
+Run the complete sweep from the repository root.
+
+```powershell
+.\.venv\Scripts\python.exe -m examples.ldpc_benchmark
+```
+
+By default the sweep uses lengths 32, 64, 128 and 256, bit flip probabilities of 0%, 1%, 5%, 10%, 15% and 20%, and iteration limits of 5, 10, 20, 50 and 100. Each of the 120 conditions uses 100 frames with seed 42. A smaller run can use a separate output directory.
+
+```powershell
+.\.venv\Scripts\python.exe -m examples.ldpc_benchmark --lengths 32 64 --noise 0.01 0.05 --limits 10 20 --trials 25 --seed 7 --output results/ldpc/quick
+```
+
+Each run replaces the following files in its output directory (default `results/ldpc/`, ignored by Git).
+
+| File | Contents |
+|---|---|
+| `summary.csv` | Input settings, code dimension and aggregate metrics for every condition |
+| `rounds.csv` | Mean remaining errors per round for every condition |
+| `ber_after.png` | Output BER and expected input BER versus channel noise |
+| `mean_iterations.png` | Average decoding rounds versus channel noise |
+| `convergence_rate.png` | Fraction of frames with stable messages versus channel noise |
+| `remaining_errors.png` | Errors by round at the largest word length |
+
+All four plots use the largest iteration limit in the sweep. To plot a different limit, pass it alone with `--limits`.
+
+### Example results
+
+The default run used one 256-bit code with 128 information bits for the rows below. Each row summarizes 100 frames with a 100-round limit.
+
+| Channel noise | Input BER | Output BER | Frame error rate | Stable messages | Mean rounds |
+|---:|---:|---:|---:|---:|---:|
+| 0% | 0.00% | 0.00% | 0% | 100% | 3.00 |
+| 1% | 1.04% | 0.00% | 0% | 100% | 6.46 |
+| 5% | 4.96% | 0.20% | 3% | 98% | 14.52 |
+| 10% | 9.93% | 7.59% | 83% | 68% | 71.43 |
+| 15% | 14.89% | 14.88% | 100% | 100% | 27.35 |
+| 20% | 19.86% | 19.86% | 100% | 100% | 16.08 |
+
+At 5% noise the decoder recovered 97 of 100 frames exactly. At 20% noise all messages stabilized, yet every frame contained errors. These measurements describe a single seeded binary channel experiment. They do not measure ML-KEM key recovery or oracle query counts.

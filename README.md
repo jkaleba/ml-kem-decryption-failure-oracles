@@ -15,4 +15,4 @@ The team is working on four areas.
 
 ## Getting started
 
-The [LDPC demo](examples/ldpc_demo.py) corrects a flipped bit with belief propagation and displays the Tanner graph. See the [LDPC guide](docs/ldpc.md) for setup instructions, tests, and a synthetic noise simulation.
+The [LDPC demo](examples/ldpc_demo.py) corrects a flipped bit with belief propagation and displays the Tanner graph. The [benchmark](examples/ldpc_benchmark.py) measures decoding accuracy and convergence on synthetic binary channels. See the [LDPC guide](docs/ldpc.md) for setup instructions, tests, and sample results.
