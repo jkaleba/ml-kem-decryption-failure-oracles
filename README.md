@@ -13,6 +13,42 @@ The team is working on four areas.
 3. Multivalued belief propagation on synthetic factor graphs
 4. Integration, experiments, and statistical evaluation
 
+## Part 1 — ML-KEM and simulated decryption failure oracle
+
+The [ML-KEM laboratory](mlkem_oracle/kem_lab.py) verifies honest key establishment
+using OpenSSL 3.5+ (all three standardized parameter sets). The separate
+[simulated DF channel](mlkem_oracle/oracle.py) implements independent symmetric
+observation noise with configurable accuracy and seeded simulation. It consumes
+synthetic ground-truth bits only and does not expose a cryptographic secret or
+an actual decapsulation failure flag.
+
+The [controlled polynomial decoding laboratory](mlkem_oracle/decoder_lab.py)
+also implements the final message encoding and decoding operations of FIPS 203
+(Algorithm 14, line 20 and Algorithm 15, line 7). It automatically computes
+whether a fresh synthetic 32-byte message was recovered after a random
+perturbation of its 256 coefficients, then applies the same noisy channel.
+The perturbation is independent of any key or real ciphertext; its uniform
+distribution is a laboratory choice, not a model of the natural ML-KEM
+failure probability. The diagnostic benchmark compares empirical rates
+against exact probabilities of this synthetic experiment.
+
+From the repository root, with Python 3.12 and OpenSSL 3.5+ on PATH:
+
+```powershell
+python -m examples.mlkem_smoke --algorithm all --trials 3
+python -m unittest discover -s tests/mlkem_oracle -v
+python -m examples.oracle_benchmark --seed 42 --per-class 10000
+python -m examples.decoder_benchmark
+```
+
+The recorded run passed 23 tests and 9/9 honest key-establishment trials.
+The simulated channel measured 94.945% accuracy with target accuracy 95%
+over 20,000 balanced synthetic observations. This measures the observation
+channel, not key recovery. See the [Part 1 documentation (Polish)](docs/part1-mlkem-oracle.md)
+for the paper comparison, interface contract, limitations, and experimental results.
+See also the [decoder laboratory report](docs/part1-decoder-lab.md) for the extended
+experiment and its exact reference probabilities.
+
 ## Part 3 — Discrete inference on synthetic observations
 
 Part 3 studies how accurately [DiscreteBP](ldpc/discrete_bp.py) estimates **a probability distribution for each multivalued hidden variable** as noisy observations accumulate. [FactorGraph](ldpc/factor_graph.py) holds the original priors and the likelihood tables. This models the decoder's role in [Guo, Nabokov and Johansson, §§3.4.2–3.4.3](https://www.usenix.org/system/files/usenixsecurity26-guo-qian.pdf#page=10).

@@ -1,0 +1,28 @@
+test_automatic_failure_and_perfect_oracle (test_decoder_lab.DecoderLabTests.test_automatic_failure_and_perfect_oracle) ... ok
+test_exact_low_noise_and_independent_classification_errors (test_decoder_lab.DecoderLabTests.test_exact_low_noise_and_independent_classification_errors) ... ok
+test_exhaustive_rounding_against_interval (test_decoder_lab.DecoderLabTests.test_exhaustive_rounding_against_interval) ... ok
+test_expected_vs_empirical_message_and_bit_error (test_decoder_lab.DecoderLabTests.test_expected_vs_empirical_message_and_bit_error) ... ok
+test_independent_noise_stream (test_decoder_lab.DecoderLabTests.test_independent_noise_stream) ... ok
+test_invalid_inputs (test_decoder_lab.DecoderLabTests.test_invalid_inputs) ... ok
+test_modular_invariance (test_decoder_lab.DecoderLabTests.test_modular_invariance) ... ok
+test_query_and_diagnostic_accounting (test_decoder_lab.DecoderLabTests.test_query_and_diagnostic_accounting) ... ok
+test_roundtrip_and_bit_order (test_decoder_lab.DecoderLabTests.test_roundtrip_and_bit_order) ... ok
+test_zero_and_low_perturbation (test_decoder_lab.DecoderLabTests.test_zero_and_low_perturbation) ... ok
+test_honest_key_establishment_all_variants (test_kem_lab.KEMLabTests.test_honest_key_establishment_all_variants) ... ok
+test_missing_backend (test_kem_lab.KEMLabTests.test_missing_backend) ... ok
+test_standard_parameter_sets (test_kem_lab.KEMLabTests.test_standard_parameter_sets) ... ok
+test_unknown_algorithm_rejected (test_kem_lab.KEMLabTests.test_unknown_algorithm_rejected) ... ok
+test_both_conditional_error_rates (test_oracle.OracleTests.test_both_conditional_error_rates) ... ok
+test_invalid_accuracy (test_oracle.OracleTests.test_invalid_accuracy) ... ok
+test_invalid_bit_does_not_count_or_advance_rng (test_oracle.OracleTests.test_invalid_bit_does_not_count_or_advance_rng) ... ok
+test_invalid_messages (test_oracle.OracleTests.test_invalid_messages) ... ok
+test_invalid_sample_size (test_oracle.OracleTests.test_invalid_sample_size) ... ok
+test_perfect_oracle (test_oracle.OracleTests.test_perfect_oracle) ... ok
+test_reproducibility (test_oracle.OracleTests.test_reproducibility) ... ok
+test_statistical_accounting (test_oracle.OracleTests.test_statistical_accounting) ... ok
+test_synthetic_message_comparison (test_oracle.OracleTests.test_synthetic_message_comparison) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 4.738s
+
+OK
