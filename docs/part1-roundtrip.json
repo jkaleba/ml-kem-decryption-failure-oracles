@@ -1,0 +1,65 @@
+[
+  {
+    "algorithm": "ML-KEM-512",
+    "backend": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "ciphertext_bytes": 768,
+    "shared_secret_bytes": 32,
+    "shared_secrets_match": true
+  },
+  {
+    "algorithm": "ML-KEM-512",
+    "backend": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "ciphertext_bytes": 768,
+    "shared_secret_bytes": 32,
+    "shared_secrets_match": true
+  },
+  {
+    "algorithm": "ML-KEM-512",
+    "backend": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "ciphertext_bytes": 768,
+    "shared_secret_bytes": 32,
+    "shared_secrets_match": true
+  },
+  {
+    "algorithm": "ML-KEM-768",
+    "backend": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "ciphertext_bytes": 1088,
+    "shared_secret_bytes": 32,
+    "shared_secrets_match": true
+  },
+  {
+    "algorithm": "ML-KEM-768",
+    "backend": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "ciphertext_bytes": 1088,
+    "shared_secret_bytes": 32,
+    "shared_secrets_match": true
+  },
+  {
+    "algorithm": "ML-KEM-768",
+    "backend": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "ciphertext_bytes": 1088,
+    "shared_secret_bytes": 32,
+    "shared_secrets_match": true
+  },
+  {
+    "algorithm": "ML-KEM-1024",
+    "backend": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "ciphertext_bytes": 1568,
+    "shared_secret_bytes": 32,
+    "shared_secrets_match": true
+  },
+  {
+    "algorithm": "ML-KEM-1024",
+    "backend": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "ciphertext_bytes": 1568,
+    "shared_secret_bytes": 32,
+    "shared_secrets_match": true
+  },
+  {
+    "algorithm": "ML-KEM-1024",
+    "backend": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "ciphertext_bytes": 1568,
+    "shared_secret_bytes": 32,
+    "shared_secrets_match": true
+  }
+]
